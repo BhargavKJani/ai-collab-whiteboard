@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StartBoardButton } from "./StartBoardButton";
 import { AccountButton } from "../AccountButton";
+import { LegalLinks } from "../LegalLinks";
 
 export function Nav() {
   return (
@@ -36,6 +37,7 @@ export function Footer() {
           <Link href="/pricing" className="hover:text-slate-300">Pricing</Link>
           <a href="https://github.com/BhargavKJani/ai-collab-whiteboard" className="hover:text-slate-300">GitHub</a>
         </div>
+        <LegalLinks />
       </div>
     </footer>
   );
