@@ -1,0 +1,15 @@
+# One-click deploy of the real-time sync server (server/ws.mjs) on Render.
+# Render dashboard → New → Blueprint → pick this repo. Then copy the service URL
+# (https://collab-board-realtime.onrender.com) and set NEXT_PUBLIC_WS_URL=wss://<that host> in Vercel.
+services:
+  - type: web
+    name: collab-board-realtime
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev --ignore-scripts
+    startCommand: node server/ws.mjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

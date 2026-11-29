@@ -11,7 +11,8 @@ import * as encoding from "lib0/encoding";
 import * as decoding from "lib0/decoding";
 
 const host = process.env.WS_HOST || "0.0.0.0";
-const port = Number(process.env.WS_PORT || 1234);
+// Hosts like Render and Railway pass the port in PORT.
+const port = Number(process.env.PORT || process.env.WS_PORT || 1234);
 const MSG_SYNC = 0;
 const MSG_AWARENESS = 1;
 const ROOM_RE = /^\/wb-[a-z0-9-]{3,48}$/i;
