@@ -3,6 +3,8 @@ import {
   Download,
   GraduationCap,
   Lightbulb,
+  NotebookPen,
+  Cloud,
   MousePointer2,
   Share2,
   Terminal,
@@ -23,7 +25,8 @@ const FEATURES = [
   { Icon: Workflow, title: "Pen, shapes, stickies, text", body: "Pressure-smoothed ink, rectangles, ellipses, diamonds, arrows, sticky notes and free text." },
   { Icon: Undo2, title: "Per-user undo", body: "Undo only your own changes — never wipe out what a collaborator just drew." },
   { Icon: Download, title: "Export PNG & JSON", body: "Crisp 2× PNGs for docs and slides, lossless JSON you can re-import or version in git." },
-  { Icon: WifiOff, title: "Works offline", body: "IndexedDB persistence and cross-tab sync keep you drawing even when the server drops." },
+  { Icon: Cloud, title: "Saved to the cloud", body: "Every board saves itself. Close the tab, come back next week from any device — your board is still there." },
+  { Icon: WifiOff, title: "Works offline", body: "Keep drawing on a train or with patchy Wi-Fi. Your changes merge automatically when you reconnect." },
 ];
 
 const AI = [
@@ -44,6 +47,12 @@ const AI = [
     title: "Brainstorm",
     body: "Type a prompt — “onboarding for new devs”, “causes of WW1” — and get colour-grouped sticky notes laid out on the board, ready to vote on.",
     tag: "prompt → sticky notes",
+  },
+  {
+    Icon: NotebookPen,
+    title: "Meeting notes",
+    body: "One tap turns the whole board into a summary, decisions, action items with owners and open questions. Share to WhatsApp or download as Markdown.",
+    tag: "board → notes → WhatsApp",
   },
 ];
 
@@ -93,7 +102,7 @@ export default function Home() {
 
         <section id="ai" className="mx-auto max-w-6xl px-5 py-20">
           <SectionTitle kicker="Powered by Claude" title="Three AI moves you'll use every meeting" />
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2">
             {AI.map(({ Icon, title, body, tag }) => (
               <div key={title} className="relative rounded-3xl bg-gradient-to-b from-violet-500/40 via-cyan-500/20 to-transparent p-[1px]">
                 <div className="h-full rounded-3xl bg-[#090c1b] p-7">

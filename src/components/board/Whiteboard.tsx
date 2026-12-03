@@ -26,6 +26,8 @@ import type { BoardElement, Camera, Point, Tool, UserInfo } from "@/lib/board/ty
 import { STICKY_COLORS } from "@/lib/board/types";
 import { AiPanel, type AiAction } from "./AiPanel";
 import { CodePreviewModal } from "./CodePreviewModal";
+import { NotesModal } from "./NotesModal";
+import type { BoardNotes } from "@/lib/board/notes";
 import { ElementView } from "./ElementView";
 import { TOOL_KEYS, Toolbar } from "./Toolbar";
 import { TopBar } from "./TopBar";
@@ -95,6 +97,7 @@ export default function Whiteboard({ roomId }: { roomId: string }) {
   const [aiMode, setAiMode] = useState<"live" | "demo" | null>(null);
   const acc = useAccount();
   const [preview, setPreview] = useState<{ html: string; mode: string } | null>(null);
+  const [notes, setNotes] = useState<{ notes: BoardNotes; mode: string } | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [spaceDown, setSpaceDown] = useState(false);
 
@@ -567,6 +570,21 @@ export default function Whiteboard({ roomId }: { roomId: string }) {
     }
   };
 
+  const runNotes = async () => {
+    const els = targets();
+    if (!els.some((e) => e.text?.trim())) return toast("Add some sticky notes or text first", "warn");
+    setBusy("notes");
+    try {
+      const res = await postJson<{ notes: BoardNotes; mode: string; warning?: string }>("/api/ai/notes", ...(await aiBody({ elements: els })));
+      setNotes({ notes: res.notes, mode: res.mode });
+      if (res.warning) toast(res.warning, "warn");
+    } catch (err) {
+      toast((err as Error).message, "error");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   /* --------------------------------- export --------------------------------- */
 
   const exportPng = async () => {
@@ -806,6 +824,7 @@ export default function Whiteboard({ roomId }: { roomId: string }) {
         onTidy={runTidy}
         onSketch={runSketch}
         onBrainstorm={runBrainstorm}
+        onNotes={runNotes}
         onExportPng={exportPng}
         onExportJson={exportJson}
         onImportJson={importJson}
@@ -843,6 +862,14 @@ export default function Whiteboard({ roomId }: { roomId: string }) {
         ))}
       </div>
 
+      {notes && (
+        <NotesModal
+          notes={notes.notes}
+          mode={notes.mode}
+          boardUrl={typeof window !== "undefined" ? `${window.location.origin}/board/${roomId}` : ""}
+          onClose={() => setNotes(null)}
+        />
+      )}
       {preview && <CodePreviewModal html={preview.html} mode={preview.mode} onClose={() => setPreview(null)} />}
     </div>
   );

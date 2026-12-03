@@ -49,20 +49,20 @@ export const PRICING_COPY = {
 export const PLAN_FEATURES: Record<PlanId, string[]> = {
   free: [
     "Unlimited boards and collaborators",
-    "Live cursors and real-time sync",
+    "Live cursors, real-time sync, cloud save",
     "3 AI actions by Claude",
     "Export your board anytime",
   ],
   day: [
     "Up to 15 AI actions in 24 hours",
     "AI Tidy: rough sketch to clean diagram",
-    "Sketch to UI code and AI Brainstorm",
+    "Sketch → UI code, Brainstorm, Meeting notes",
     "Everything in Free",
   ],
   month: [
     "Up to 60 AI actions in 30 days",
     "AI Tidy: rough sketch to clean diagram",
-    "Sketch to UI code and AI Brainstorm",
+    "Sketch → UI code, Brainstorm, Meeting notes",
     "Use it on every board you join",
   ],
 };

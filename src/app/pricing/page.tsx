@@ -4,9 +4,9 @@ import { Pricing } from "@/components/landing/Pricing";
 export const metadata = { title: "Pricing — Collab Board" };
 
 const FAQ = [
-  ["What counts as an AI action?", "One AI Tidy, one Sketch → UI generation or one Brainstorm run. Drawing, sharing and exporting are always free."],
+  ["What counts as an AI action?", "One AI Tidy, one Sketch → UI generation, one Brainstorm run or one set of Meeting notes. Drawing, sharing and exporting are always free."],
   ["Do students need accounts?", "No. Anyone with the board link can join and draw. Only AI actions need a Google sign-in."],
-  ["Can I self-host?", "Yes — the MVP is MIT-licensed. Run the Next.js app plus the tiny y-websocket server and bring your own Claude API key."],
+  ["Can I self-host?", "Yes — the MVP is MIT-licensed. Run the Next.js app with your own Supabase project (for live sync and cloud save) and Claude API key."],
   ["Do paid plans renew automatically?", "No. You pay once by UPI and the plan ends on its own, so there is nothing to cancel."],
 ];
 

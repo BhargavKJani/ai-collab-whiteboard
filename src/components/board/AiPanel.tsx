@@ -1,10 +1,10 @@
 "use client";
 
-import { FileJson, ImageDown, Lightbulb, Loader2, Sparkles, Upload, Wand2, Trash2, ChevronDown } from "lucide-react";
+import { FileJson, ImageDown, Lightbulb, Loader2, Sparkles, Upload, Wand2, Trash2, ChevronDown, NotebookPen } from "lucide-react";
 import { useRef, useState } from "react";
 import { AccountButton } from "../AccountButton";
 
-export type AiAction = "tidy" | "sketch" | "brainstorm";
+export type AiAction = "tidy" | "sketch" | "brainstorm" | "notes";
 
 export function AiPanel(props: {
   busy: AiAction | null;
@@ -13,6 +13,7 @@ export function AiPanel(props: {
   onTidy: () => void;
   onSketch: () => void;
   onBrainstorm: (prompt: string) => void;
+  onNotes: () => void;
   onExportPng: () => void;
   onExportJson: () => void;
   onImportJson: (file: File) => void;
@@ -72,6 +73,15 @@ export function AiPanel(props: {
             busy={props.busy === "sketch"}
             disabled={!!props.busy}
             onClick={props.onSketch}
+          />
+          <ActionButton
+            testId="ai-notes"
+            icon={<NotebookPen size={16} />}
+            title="Meeting notes"
+            hint={`Summary, decisions & action items (${scope}) → WhatsApp`}
+            busy={props.busy === "notes"}
+            disabled={!!props.busy}
+            onClick={props.onNotes}
           />
           <form
             className="rounded-xl border border-white/10 bg-white/[0.03] p-2"

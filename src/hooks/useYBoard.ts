@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import * as Y from "yjs";
 import { WebsocketProvider } from "y-websocket";
 import { IndexeddbPersistence } from "y-indexeddb";
+import { SupabaseYProvider } from "@/lib/board/realtime";
+import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { BoardElement, Point, UserInfo } from "@/lib/board/types";
 
 export interface Peer {
@@ -16,6 +18,15 @@ export interface Peer {
 export type SyncStatus = "connecting" | "server" | "local";
 
 const LOCAL = { local: true };
+
+/** A self-hosted y-websocket server is used only when one is configured (env or `?ws=`). */
+export function customWsUrl(): string | null {
+  if (typeof window !== "undefined") {
+    const override = new URLSearchParams(window.location.search).get("ws");
+    if (override && /^wss?:\/\/[\w.:-]+\/?$/.test(override)) return override;
+  }
+  return process.env.NEXT_PUBLIC_WS_URL || null;
+}
 
 export function wsUrl() {
   if (typeof window !== "undefined") {
@@ -31,7 +42,7 @@ export function wsUrl() {
 
 /**
  * A Yjs-backed board: shared `elements` map, awareness-based presence,
- * per-user undo, y-websocket sync (with BroadcastChannel cross-tab fallback)
+ * per-user undo, live sync over Supabase Realtime (or a self-hosted y-websocket server)
  * and IndexedDB offline persistence.
  */
 export function useYBoard(roomId: string, user: UserInfo) {
@@ -41,7 +52,7 @@ export function useYBoard(roomId: string, user: UserInfo) {
     () => new Y.UndoManager(map, { trackedOrigins: new Set([LOCAL]), captureTimeout: 400 }),
     [map],
   );
-  const providerRef = useRef<WebsocketProvider | null>(null);
+  const providerRef = useRef<WebsocketProvider | SupabaseYProvider | null>(null);
   const [status, setStatus] = useState<SyncStatus>("connecting");
   const [peers, setPeers] = useState<Peer[]>([]);
   const [undoState, setUndoState] = useState({ canUndo: false, canRedo: false });
@@ -67,17 +78,57 @@ export function useYBoard(roomId: string, user: UserInfo) {
   );
 
   useEffect(() => {
-    const provider = new WebsocketProvider(wsUrl(), `wb-${roomId}`, doc, {
-      connect: true,
-      maxBackoffTime: 5000,
-    });
+    // Default: Supabase Realtime (no extra server). A configured y-websocket server wins.
+    const sb = customWsUrl() ? null : supabaseBrowser();
+    const provider = sb
+      ? new SupabaseYProvider(sb, roomId, doc)
+      : new WebsocketProvider(wsUrl(), `wb-${roomId}`, doc, { connect: true, maxBackoffTime: 5000 });
     providerRef.current = provider;
     const idb = typeof indexedDB !== "undefined" ? new IndexeddbPersistence(`wb-${roomId}`, doc) : null;
+
+    // Cloud save: load the saved board, then save (debounced) after every change.
+    const SAVED = { saved: true };
+    let saveTimer: number | undefined;
+    let cloudOn = Boolean(sb);
+    const save = (keepalive = false) => {
+      if (!cloudOn) return;
+      const body = Y.encodeStateAsUpdate(doc);
+      if (body.length <= 2) return;
+      void fetch(`/api/board/${encodeURIComponent(roomId)}`, { method: "PUT", body: body as BodyInit, keepalive })
+        .then((r) => { if (r.status === 503) cloudOn = false; })
+        .catch(() => undefined);
+    };
+    const onDocChange = (_u: Uint8Array, origin: unknown) => {
+      if (origin !== LOCAL) return; // each person saves their own edits; merges are idempotent
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        saveTimer = undefined;
+        save();
+      }, 2500);
+    };
+    if (cloudOn) {
+      void fetch(`/api/board/${encodeURIComponent(roomId)}`, { cache: "no-store" })
+        .then(async (r) => {
+          if (r.status === 503) cloudOn = false;
+          if (r.status !== 200) return;
+          Y.applyUpdate(doc, new Uint8Array(await r.arrayBuffer()), SAVED);
+        })
+        .catch(() => undefined)
+        .finally(() => doc.on("update", onDocChange));
+    }
+    const onHide = () => {
+      if (saveTimer !== undefined) {
+        window.clearTimeout(saveTimer);
+        saveTimer = undefined;
+        save(true);
+      }
+    };
+    window.addEventListener("pagehide", onHide);
 
     // If the socket server is unreachable we still sync across tabs via BroadcastChannel.
     const fallback = window.setTimeout(() => {
       if (!provider.wsconnected) setStatus("local");
-    }, 2500);
+    }, 6000);
     const onStatus = ({ status: s }: { status: string }) => {
       if (s === "connected") setStatus("server");
       else if (s === "disconnected") setStatus("local");
@@ -100,6 +151,9 @@ export function useYBoard(roomId: string, user: UserInfo) {
     return () => {
       window.clearTimeout(fallback);
       window.removeEventListener("beforeunload", onUnload);
+      onHide();
+      window.removeEventListener("pagehide", onHide);
+      doc.off("update", onDocChange);
       aw.off("change", onAwareness);
       provider.off("status", onStatus);
       aw.setLocalState(null);

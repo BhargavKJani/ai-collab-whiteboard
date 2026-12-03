@@ -1,3 +1,4 @@
+import { boardItems, mockNotes, sanitizeNotes, type BoardNotes } from "@/lib/board/notes";
 import { mockBrainstorm, sanitizeIdeas, type Idea } from "@/lib/board/brainstorm";
 import { sanitizeElement } from "@/lib/board/export";
 import { mockSketchToHtml, sanitizeGeneratedHtml } from "@/lib/board/sketchToUi";
@@ -184,3 +185,62 @@ export async function sketchToUi(body: { elements?: unknown; image?: unknown }, 
   return { status: 200, json: { html, mode, warning } };
 }
 
+
+/* ------------------------------- Meeting notes ------------------------------- */
+
+export async function notes(body: { elements?: unknown }, allowAi = isLive()) {
+  const items = boardItems(readElements(body.elements));
+  if (!items.length) return { status: 400, json: { error: "Add some sticky notes or text first" } };
+
+  let result: BoardNotes | null = null;
+  let mode: AiMode = "demo";
+  let warning: string | undefined;
+  if (allowAi) {
+    try {
+      const out = await askClaudeJson<unknown>({
+        system:
+          "You turn a team's whiteboard into crisp meeting notes. Items come with x/y positions: items stacked " +
+          "under a header or close together usually belong to the same theme. Write in the board's language. " +
+          "Be faithful: never invent facts, owners or dates that aren't on the board (leave owner/due empty). " +
+          "Action items start with a verb. Keep every bullet under 20 words.",
+        content: [{ type: "text", text: JSON.stringify(items) }],
+        schema: {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+            summary: { type: "string" },
+            themes: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { name: { type: "string" }, points: { type: "array", items: { type: "string" } } },
+                required: ["name", "points"],
+                additionalProperties: false,
+              },
+            },
+            decisions: { type: "array", items: { type: "string" } },
+            actions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { task: { type: "string" }, owner: { type: "string" }, due: { type: "string" } },
+                required: ["task", "owner", "due"],
+                additionalProperties: false,
+              },
+            },
+            questions: { type: "array", items: { type: "string" } },
+          },
+          required: ["title", "summary", "themes", "decisions", "actions", "questions"],
+          additionalProperties: false,
+        },
+        effort: "low",
+        maxTokens: 6000,
+      });
+      result = sanitizeNotes(out);
+      mode = "live";
+    } catch (err) {
+      warning = `${describeError(err)} — made quick notes instead`;
+    }
+  }
+  return { status: 200, json: { notes: result ?? mockNotes(items), mode, warning } };
+}
