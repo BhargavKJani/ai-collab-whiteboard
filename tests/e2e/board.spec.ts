@@ -141,3 +141,16 @@ test("exports JSON + PNG and re-imports JSON", async ({ page }) => {
   await expect(page.getByTestId("el-rect")).toHaveCount(1);
   await expect(page.getByTestId("el-ellipse")).toHaveCount(1);
 });
+
+test("Meeting notes turn the board into a summary with WhatsApp share", async ({ page }) => {
+  await openBoard(page, uniqueRoom());
+  await page.getByTestId("brainstorm-input").fill("launch plan for a yoga studio");
+  await page.getByTestId("brainstorm-go").click();
+  await expect(page.getByTestId("el-sticky")).toHaveCount(8);
+  await page.keyboard.press("Escape");
+  await page.getByTestId("ai-notes").click();
+  const modal = page.getByTestId("notes-modal");
+  await expect(modal).toBeVisible();
+  await expect(page.getByTestId("notes-body").locator("h3").first()).toBeVisible();
+  await expect(page.getByTestId("notes-whatsapp")).toHaveAttribute("href", /wa\.me\/\?text=/);
+});

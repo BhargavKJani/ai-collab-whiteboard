@@ -9,7 +9,8 @@
 
 <p align="center">
   <a href="https://nextjs.org"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white"></a>
-  <a href="https://www.typescriptlang.org"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white"></a>
+  <a href="https://www.typescriptlang.org"><a href="https://github.com/BhargavKJani/ai-collab-whiteboard/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/BhargavKJani/ai-collab-whiteboard/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white"></a>
   <a href="https://tailwindcss.com"><img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white"></a>
   <a href="https://yjs.dev"><img alt="Yjs CRDT" src="https://img.shields.io/badge/realtime-Yjs%20CRDT-f59e0b"></a>
   <a href="https://www.anthropic.com/claude"><img alt="Claude Sonnet 5.5" src="https://img.shields.io/badge/AI-Claude%20Sonnet%205.5-d97757"></a>
@@ -187,3 +188,9 @@ The landing page includes a built-in **Free vs Team** pricing page (`/pricing`).
 ## 📄 License
 
 [MIT](LICENSE) © 2026 Bhargav Jani
+
+## CI/CD
+
+Every push and pull request runs **GitHub Actions** (`.github/workflows/ci.yml`): typecheck, lint, unit tests, production build and Playwright browser tests. Vercel deploys `main` automatically, and `.github/workflows/smoke.yml` checks each successful deployment (pages, `/api/status`, payments and AI switched on in production) with `scripts/smoke.sh`.
+
+Working on this repo with Claude Code? The project skills in `.claude/skills/` explain the app (features → code, rules) and the **release** procedure.
