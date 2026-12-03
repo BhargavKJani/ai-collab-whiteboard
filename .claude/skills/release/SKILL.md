@@ -46,7 +46,7 @@ Playwright failures upload `playwright-report` and `test-results` as artifacts: 
 ## 4. Confirm the deploy
 
 - Vercel deploys `main` automatically (~1–2 min). The smoke workflow runs when Vercel reports success: `gh run list --workflow smoke.yml --limit 1`.
-- Manual check of any URL: `gh workflow run smoke.yml -f url=https://…` or `bash scripts/smoke.sh <url> production`.
+- Manual check: `gh api -X POST repos/BhargavKJani/<repo>/actions/workflows/smoke.yml/dispatches -f ref=main` (no URL = strict production check; it also runs daily at 07:47 IST) or `bash scripts/smoke.sh <url> production`.
 - In a browser, open the site and `/api/status`: production must show `"billing":true,"ai":true`. If either is `false`, an env var is missing in Vercel → Settings → Environment Variables (then Redeploy).
 
 ## 5. If production breaks
