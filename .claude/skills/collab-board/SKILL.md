@@ -9,6 +9,8 @@ Collab Board is a multiplayer whiteboard (Yjs CRDT) with Claude-powered tools fo
 
 **Live:** https://ai-collab-whiteboard.vercel.app · **AI use name:** "AI action" (Free 3 · ₹9/day: 15 · ₹99/month: 60 · 1 call per action)
 
+> **Demo-only mode (current default).** Payments and Claude are OFF unless the Vercel env var `APP_MODE=live` is set (`demoOnly()` in `src/lib/billing/config.ts`). In demo mode every feature uses its free demo engine, Pro features are unlocked, pricing shows the ₹ plans as "coming soon", and `/api/status` returns `demoOnly: true`. To start selling: set `APP_MODE=live` in Vercel → Redeploy → smoke test must show `billing:true, ai:true`.
+
 ## Features → code
 
 | Feature | Code | AI? |

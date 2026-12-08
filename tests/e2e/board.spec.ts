@@ -5,9 +5,8 @@ test("landing page → pricing → start a board", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("cleans up after you");
   await expect(page.getByTestId("plan-free")).toBeVisible();
-  await expect(page.getByTestId("price-team")).toHaveText("$8");
-  await page.getByTestId("billing-monthly").click();
-  await expect(page.getByTestId("price-team")).toHaveText("$10");
+  await expect(page.getByTestId("plan-month")).toContainText("₹99");
+  await expect(page.getByTestId("demo-banner")).toContainText("Demo mode");
   await page.getByTestId("start-board").first().click();
   await expect(page).toHaveURL(/\/board\/[a-z0-9]{10}$/);
   await expect(page.getByTestId("empty-hint")).toBeVisible();
@@ -153,4 +152,9 @@ test("Meeting notes turn the board into a summary with WhatsApp share", async ({
   await expect(modal).toBeVisible();
   await expect(page.getByTestId("notes-body").locator("h3").first()).toBeVisible();
   await expect(page.getByTestId("notes-whatsapp")).toHaveAttribute("href", /wa\.me\/\?text=/);
+});
+
+test("/board/new opens a fresh private board", async ({ page }) => {
+  await page.goto("/board/new");
+  await expect(page).toHaveURL(/\/board\/[a-z0-9]{10}$/);
 });
